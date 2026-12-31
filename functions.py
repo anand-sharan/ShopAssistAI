@@ -8,6 +8,11 @@ from pathlib import Path
 # The laptop dataset is private and is not part of the repository. Place it beside this file.
 LAPTOP_DATA = Path(__file__).with_name('updated_laptop.csv')
 
+# The app used gpt-3.5-turbo in 2024. OpenAI retired that model in October 2026 and lists this one as its replacement.
+CHAT_MODEL = "gpt-5.6-terra"
+# Chat Completions accepts function calling on this model only with reasoning switched off
+REASONING_EFFORT = "none"
+
 # This function initiates create the system and role conversation with Open AI model
 def initialize_conversation():
     '''
@@ -78,7 +83,8 @@ def initialize_conversation():
 # The function encapsulates the chat completions API call to Open AI
 def get_chat_model_completions(messages):
     response = openai.chat.completions.create(
-        model="gpt-3.5-turbo",
+        model=CHAT_MODEL,
+        reasoning_effort=REASONING_EFFORT,
         messages=messages,
         #temperature=0, # this is the degree of randomness of the model's output
         #max_tokens = 300
@@ -109,7 +115,8 @@ def intent_confirmation_layer(response_assistant):
     """
     messages=[{"role": "system", "content":prompt },{"role": "user", "content":f"""Here is the input: {response_assistant}""" }]
     confirmation = openai.chat.completions.create(
-                                    model="gpt-3.5-turbo",
+                                    model=CHAT_MODEL,
+                                    reasoning_effort=REASONING_EFFORT,
                                     messages = messages)
 
     return confirmation.choices[0].message.content
@@ -141,7 +148,8 @@ def dictionary_present(response):
             """
     messages=[{"role": "system", "content":prompt },{"role": "user", "content":f"""Here is the user input: {response}""" }]
     confirmation = openai.chat.completions.create(
-                                    model="gpt-3.5-turbo",
+                                    model=CHAT_MODEL,
+                                    reasoning_effort=REASONING_EFFORT,
                                     messages = messages)
 
     return confirmation.choices[0].message.content
@@ -189,7 +197,8 @@ def get_chat_completions_func_calling(input):
   Returns a dictionary with the values that extract_user_info found in it.
   '''
   completion = openai.chat.completions.create(
-    model = "gpt-3.5-turbo",
+    model = CHAT_MODEL,
+    reasoning_effort = REASONING_EFFORT,
     messages = [{"role": "user", "content": input}],
     functions = shopassist_custom_functions,
     # Naming the function makes the model return its arguments every time, not a chat reply
