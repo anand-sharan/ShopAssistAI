@@ -13,6 +13,8 @@ ShopAssistAI is a web-based conversational application designed to assist users 
 - **AI Engine:** OpenAI's API for conversation generation and moderation
 - **Database:** External database to store laptop data (specifications, models, etc.)
 
+**Dataset:** The laptop dataset, `updated_laptop.csv`, is private and is not part of this repository. To run the app, place a CSV file with that name beside `functions.py`. The code reads two of its columns: `Price` and `laptop_feature`, a text description of each laptop. The app also reads an OpenAI API key from `api_key.txt` in the same folder.
+
 **3\. System functionalities**
 
 - **User Interface:** ShopAssistAI provides a user-friendly web interface where users can interact with the conversational AI assistant.

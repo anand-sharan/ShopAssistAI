@@ -161,3 +161,7 @@ cython_debug/
 venv/
 __pycache__/
 *.pyc
+
+# Private files the app reads from this folder
+api_key.txt
+updated_laptop.csv

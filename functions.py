@@ -3,6 +3,10 @@ import ast
 import re
 import pandas as pd
 import json
+from pathlib import Path
+
+# The laptop dataset is private and is not part of the repository. Place it beside this file.
+LAPTOP_DATA = Path(__file__).with_name('updated_laptop.csv')
 
 # This function initiates create the system and role conversation with Open AI model
 def initialize_conversation():
@@ -180,26 +184,30 @@ shopassist_custom_functions = [
 ]
 
 def get_chat_completions_func_calling(input):
+  '''
+  Takes a text that describes a laptop or a user profile.
+  Returns a dictionary with the values that extract_user_info found in it.
+  '''
   completion = openai.chat.completions.create(
     model = "gpt-3.5-turbo",
-    messages = input,
+    messages = [{"role": "user", "content": input}],
     functions = shopassist_custom_functions,
-    function_call = 'auto'
+    # Naming the function makes the model return its arguments every time, not a chat reply
+    function_call = {'name': 'extract_user_info'}
   )
-  #return completion.choices[0].message.content
-  return completion.choices[0].message
+  # The arguments arrive as a JSON string
+  return json.loads(completion.choices[0].message.function_call.arguments)
 
 
 
 def compare_laptops_with_user(user_req_string):
-    laptop_df= pd.read_csv("$filepath"+'updated_laptop.csv')
-    user_requirements = dict(get_chat_completions_func_calling(user_req_string))
+    laptop_df= pd.read_csv(LAPTOP_DATA)
+    user_requirements = get_chat_completions_func_calling(user_req_string)
     # user_requirements = extract_dictionary_from_string(user_req_string)
-    budget = int(user_requirements.get('budget', '0')) #.replace(',', '').split()[0])
-    #This line retrieves the value associated with the key 'budget' from the user_requirements dictionary.
-    #If the key is not found, the default value '0' is used.
-    #The value is then processed to remove commas, split it into a list of strings, and take the first element of the list.
-    #Finally, the resulting value is converted to an integer and assigned to the variable budget.
+    budget = int(str(user_requirements.get('Budget', 0)).replace(',', ''))
+    #This line retrieves the value of the key 'Budget', spelled as in shopassist_custom_functions.
+    #If the key is not found, the default value 0 is used.
+    #Commas are removed in case the value arrives as text, and the result is converted to an integer.
 
 
     filtered_laptops = laptop_df.copy()
@@ -218,14 +226,14 @@ def compare_laptops_with_user(user_req_string):
     filtered_laptops['Score'] = 0
     for index, row in filtered_laptops.iterrows():
         user_product_match_str = row['laptop_feature']
-        laptop_values = dict(get_chat_completions_func_calling(user_product_match_str))
+        laptop_values = get_chat_completions_func_calling(user_product_match_str)
         #extract_dictionary_from_string(user_product_match_str)
         score = 0
 
         for key, user_value in user_requirements.items():
             if key.lower() == 'budget':
                 continue  # Skip budget comparison
-            laptop_value = laptop_values.get(key, None)
+            laptop_value = laptop_values.get(key, '')
             laptop_mapping = mappings.get(laptop_value.lower(), -1)
             user_mapping = mappings.get(user_value.lower(), -1)
             if laptop_mapping >= user_mapping:
